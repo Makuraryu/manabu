@@ -16,5 +16,10 @@ jobs:
         with:
           nim-version: stable
 
+      - name: Test
+        run: |
+          nim r tests/multilingual_test.nim
+          nim r tests/sentences_test.nim
+
       - name: Build
         run: nimble build --accept

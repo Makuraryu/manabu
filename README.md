@@ -40,19 +40,25 @@ existing cached analysis. The TUI labels and messages remain Chinese.
 
 ```sh
 manabu your-text.txt
-manabu --parse your-text.txt   # split into sentences on 。！？
+manabu --parse your-text.txt   # split into multilingual sentences
 manabu                         # no file: type text in $EDITOR
 ```
 
 Running `manabu` with no file opens your `$EDITOR` (`$VISUAL`/`$EDITOR`, falling
 back to `vi`). Type or paste text, then save and quit: the text is split into
-sentences on `。！？`, enters the normal flow, and is saved to a timestamped
+multilingual sentences, enters the normal flow, and is saved to a timestamped
 `./<timestamp>.manabu` in the current directory.
 
 By default each non-empty line is one navigable entry. With `--parse`, manabu
-reads the whole file as one stream (ignoring line breaks) and splits it into
-sentences on Japanese terminators `。`, `！`, `？` — useful for prose that packs
-several sentences on a line or wraps one sentence across many.
+reads the whole file as one stream, rejoins hard-wrapped lines (with a space for
+space-delimited languages and without one for CJK), treats blank lines as
+paragraph boundaries, and splits on Unicode sentence punctuation. Standard
+sentence marks (`.`, `!`, `?`), CJK punctuation (`。`, `！`, `？`, `．`), and
+language-specific marks from Arabic, Indic, Armenian, Ethiopic,
+Myanmar, Khmer, Tibetan, Sinhala, and other scripts are supported. Repeated
+marks (`?!`, `...`, `…`) and trailing quotes/brackets stay with the sentence.
+Common Latin abbreviations (`Dr.`, `Ph.D.`, `U.S.`) and decimals/URLs are kept
+together.
 
 | Key | Action |
 |-----|--------|
