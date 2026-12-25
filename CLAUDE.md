@@ -10,9 +10,9 @@ nimble build -d:release   # release build (what CI ships)
 ./manabu path/to/text.txt # run against a .txt or .md file
 ```
 
-There is no test suite and no lint config. CI (`.github/workflows/ci.yml`) only runs `nimble build --accept` on macOS. Releases are tag-driven (`v*`) and additionally update the Homebrew tap at `Makuraryu/homebrew-tap` — see `.github/workflows/release.yml`.
+Run the multilingual prompt/config regression test with `nim r tests/multilingual_test.nim`. There is no lint config. CI (`.github/workflows/ci.yml`) only runs `nimble build --accept` on macOS. Releases are tag-driven (`v*`) and additionally update the Homebrew tap at `Makuraryu/homebrew-tap` — see `.github/workflows/release.yml`.
 
-Runtime requires `~/.config/manabu/config.toml` with an `api_key` field (DeepSeek-compatible OpenAI chat-completions endpoint). `base_url` and `model` are optional overrides.
+Runtime requires `~/.config/manabu/config.toml` with an `api_key` field (DeepSeek-compatible OpenAI chat-completions endpoint). `base_url`, `model`, and `output_language` are optional overrides; output defaults to Chinese.
 
 `config.nims` globally enables `-d:ssl` so `httpclient` can talk HTTPS — keep it if you add new build entry points.
 
@@ -20,7 +20,7 @@ Runtime requires `~/.config/manabu/config.toml` with an `api_key` field (DeepSee
 
 - **发布节奏**：功能修复/小改动完成后，直接 bump 版本、提交、打 tag、推送触发 release，不必每次额外确认。
 - **全局解析体验**：按 `a` 全局解析时，使用屏幕居中的 overlay 弹窗提示“正在解析全部”（与单句解析同款弹窗样式）；全部解析完成后直接关闭弹窗，不显示“全部解析完成/已全部解析”状态文案。
-- **版本号**：当前为 `1.2.1`（发布后保持 `manabu.nimble`、tag、README/Homebrew 一致）。
+- **版本号**：当前为 `1.3.0`（发布后保持 `manabu.nimble`、tag、README/Homebrew 一致）。
 
 ## Architecture
 

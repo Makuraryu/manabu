@@ -2,20 +2,24 @@ import std/[os, strutils, httpclient, json]
 import parsetoml
 import types
 
-const systemPrompt = """你是日语学习助手。用户的每条消息都是一句日语，你必须严格按下面三段格式输出，每段以分隔符行开头，分隔符行单独占一行；不得有任何额外文字、Markdown、引号或对格式本身的说明。
+const systemPromptTemplate = """你是多语言学习助手。用户的每条消息可以是任何自然语言（包括混合语言）的句子或片段；自动识别源语言，不得默认输入是日语或任何特定语言。你必须严格按下面三段格式输出，每段以分隔符行开头，分隔符行单独占一行；不得有任何额外文字、Markdown、引号或对格式本身的说明。除原文、读音及必要的语言学术语外，所有翻译、释义和说明都必须使用{OUTPUT_LANGUAGE}。
 
 ###TRANSLATION###
-（在此写出整句的自然中文翻译，简洁，一行）
+（在此写出整句或片段的自然{OUTPUT_LANGUAGE}翻译，简洁，一行；如果原文已经是{OUTPUT_LANGUAGE}，则忠实保留原意并给出自然表达）
 ###VOCABULARY###
-（逐词列出；每行格式："词形（假名读音）— 词性·中文释义"；汉字词必须给假名；助词、副词、连词等均需列出；按句中出现顺序）
+（按原文顺序逐词或按最小语义单位列出；每行格式："原文词形（读音/发音）— 词性·{OUTPUT_LANGUAGE}释义"。保留原文文字；读音系统须适合源语言，例如日语汉字用假名、中文汉字用拼音，其他语言可使用IPA或通用罗马化；没有合适的读音标注时省略括号，不得编造。虚词、助词、副词、连词等按其对理解原文的作用列出；混合语言按各词所属语言分别处理）
 ###GRAMMAR###
-（列出本句的关键语法点与句型；每行格式："句型/词缀 — 用法说明"；只列与本句直接相关者，3-6 条为宜）"""
+（列出原文的关键语法点与句型；每行格式："句型/词缀 — 用法说明"；只列与原文直接相关者，3-6 条为宜，所有用法说明使用{OUTPUT_LANGUAGE}）"""
+
+proc buildSystemPrompt*(outputLanguage: string): string =
+  systemPromptTemplate.replace("{OUTPUT_LANGUAGE}", outputLanguage)
 
 type
   Config* = object
     apiKey*: string
     model*: string
     baseUrl*: string
+    outputLanguage*: string
     maxTokens*: int
     reasoningEffort*: string   ## "" = don't send the field
 
@@ -33,10 +37,16 @@ proc loadConfig*(): Config =
   if apiKey.strip() == "":
     stderr.writeLine("错误：api_key 不能为空")
     quit(1)
+  let outputLanguage =
+    if t.hasKey("output_language") and t["output_language"].getStr().strip() != "":
+      t["output_language"].getStr().strip()
+    else:
+      "中文"
   Config(
     apiKey: apiKey,
     model: if t.hasKey("model"): t["model"].getStr() else: "deepseek-chat",
     baseUrl: if t.hasKey("base_url"): t["base_url"].getStr() else: "https://api.deepseek.com",
+    outputLanguage: outputLanguage,
     maxTokens: if t.hasKey("max_tokens"): t["max_tokens"].getInt() else: 8192,
     # Thinking only burns output budget and latency for this task; off by default.
     reasoningEffort: if t.hasKey("reasoning_effort"): t["reasoning_effort"].getStr().strip() else: "none"
@@ -65,7 +75,7 @@ proc parseResponse*(raw: string): Annotation =
 
 proc requestAnnotation*(cfg: Config, sentence: string): Annotation =
   let messages = %* [
-    {"role": "system", "content": systemPrompt},
+    {"role": "system", "content": buildSystemPrompt(cfg.outputLanguage)},
     {"role": "user",   "content": sentence}
   ]
   var body = %* {

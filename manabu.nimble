@@ -1,7 +1,7 @@
 # Package
-version       = "1.2.1"
+version       = "1.3.0"
 author        = "makuraryu"
-description   = "Japanese sentence-level reading helper (DeepSeek-backed)"
+description   = "Multilingual sentence-level reading helper (DeepSeek-backed)"
 license       = "MIT"
 srcDir        = "src"
 bin           = @["manabu"]

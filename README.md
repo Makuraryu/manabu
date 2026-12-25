@@ -1,9 +1,9 @@
 # manabu（学ぶ）
 
-A terminal-based Japanese reading tool. Load a `.txt` or `.md` file, navigate sentence by sentence, and press **Enter** to get an instant analysis powered by the DeepSeek API:
+A terminal-based multilingual reading tool. Load a `.txt` or `.md` file, navigate sentence by sentence, and press **Enter** to get an instant analysis powered by the DeepSeek API. The input language is detected automatically; mixed-language input is supported.
 
-- **【翻译】** Natural Chinese translation
-- **【词汇】** Per-word breakdown with furigana reading
+- **【翻译】** Natural translation in your configured output language
+- **【词汇】** Per-word breakdown with pronunciation where appropriate
 - **【文法】** Key grammar points and sentence patterns
 
 Analyses are cached in memory for the session and exported to `<file>.manabu` on exit.
@@ -23,11 +23,18 @@ Create `~/.config/manabu/config.toml`:
 api_key = "sk-your-deepseek-key"
 # model   = "deepseek-chat"   # optional override
 # base_url = "https://api.deepseek.com"
+# output_language = "English" # optional; defaults to "中文"
 # max_tokens = 8192           # optional, output budget per sentence
 # reasoning_effort = "none"    # optional; "" to omit, or "low"/"high" for thinking models
 ```
 
 Get a key at <https://platform.deepseek.com>.
+
+`output_language` accepts a language name such as `"中文"`, `"English"`, or
+`"Français"` and controls translations, vocabulary meanings, and grammar
+explanations. It defaults to `"中文"`; an empty value also falls back to the
+default. After changing it, restart manabu and press `r` to regenerate an
+existing cached analysis. The TUI labels and messages remain Chinese.
 
 ## Usage
 
